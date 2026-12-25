@@ -1,0 +1,5 @@
+apiVersion: 1
+providers:
+  - name: microstore
+    type: file
+    options: {path: /etc/grafana/dashboards}

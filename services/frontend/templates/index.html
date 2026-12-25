@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<h1>Products</h1>
+<div class="grid">
+  {% for product in products %}
+  <form class="card" method="post" action="{{ url_for('place_order') }}" data-product="{{ product.name }}">
+    <h2>{{ product.name }}</h2>
+    <p>{{ product.description }}</p>
+    <p class="price">${{ "%.2f"|format(product.price) }} <small><span class="stock">{{ product.stock }}</span> in stock</small></p>
+    <input type="hidden" name="product_id" value="{{ product.id }}">
+    <label>Your name <input name="customer" maxlength="100" required></label>
+    <label>Quantity <input name="quantity" type="number" min="1" value="1" required></label>
+    <button {% if product.stock == 0 %}disabled{% endif %}>{{ "Order" if product.stock else "Sold out" }}</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

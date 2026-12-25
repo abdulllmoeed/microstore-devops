@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | MicroStore</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('index') }}">MicroStore</a>
+    <nav><a href="{{ url_for('index') }}">Products</a><a id="orders-link" href="{{ url_for('orders') }}">Orders</a></nav>
+  </header>
+  <main>
+    {% if error %}<p class="notice error" id="error" role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Version <span id="version">{{ version }}</span></footer>
+</body>
+</html>

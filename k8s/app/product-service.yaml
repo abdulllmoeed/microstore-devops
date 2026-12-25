@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-service
+  namespace: microstore
+spec:
+  ports: [{port: 5001}]
+  selector: {app: product-service}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-service
+  namespace: microstore
+spec:
+  # No replica count here: the HorizontalPodAutoscaler sets it.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector: {matchLabels: {app: product-service}}
+  template:
+    metadata:
+      labels: {app: product-service}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5001"
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: product-service
+          image: IMAGE_PREFIX/microstore-product-service:IMAGE_TAG
+          ports: [{containerPort: 5001}]
+          env:
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: database, key: url}}
+          startupProbe:
+            httpGet: {path: /health, port: 5001}
+            periodSeconds: 2
+            failureThreshold: 45
+          readinessProbe:
+            httpGet: {path: /ready, port: 5001}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: 5001}
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          lifecycle:
+            preStop: {exec: {command: [sleep, "5"]}}  # leave the Service before stopping
+          resources:
+            requests: {cpu: 75m, memory: 80Mi}
+            limits: {cpu: 200m, memory: 192Mi}
+          securityContext: {allowPrivilegeEscalation: false}

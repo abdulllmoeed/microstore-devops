@@ -1,0 +1,32 @@
+# A throwaway copy of the application, used only by the functional tests.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: {POSTGRES_PASSWORD: functional, POSTGRES_DB: microstore}
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 2s
+      retries: 30
+  product-service:
+    image: ${IMAGE_PREFIX}/microstore-product-service:${IMAGE_TAG}
+    environment: &database
+      DATABASE_URL: postgresql://postgres:functional@postgres/microstore
+    depends_on: {postgres: {condition: service_healthy}}
+  order-service:
+    image: ${IMAGE_PREFIX}/microstore-order-service:${IMAGE_TAG}
+    environment: *database
+    depends_on: {postgres: {condition: service_healthy}}
+  frontend:
+    image: ${IMAGE_PREFIX}/microstore-frontend:${IMAGE_TAG}
+    depends_on: [product-service, order-service]
+  chrome:
+    image: selenium/standalone-chrome:4.36.0
+    shm_size: 1gb
+  tests:
+    build: .
+    environment:
+      BASE_URL: http://frontend:5000
+      SELENIUM_URL: http://chrome:4444
+      EXPECTED_VERSION: ${APP_VERSION}
+    depends_on: [frontend, chrome]

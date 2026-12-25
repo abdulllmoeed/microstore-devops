@@ -1,0 +1,6 @@
+body { font: 15px/1.5 system-ui, sans-serif; margin: 32px; color: #1c2b33; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid #dbe2df; padding: 10px; text-align: left; vertical-align: top; }
+.passed { color: #14532d; font-weight: 600; }
+.failed { color: #8a1f11; font-weight: 600; }
+img { max-width: 640px; border: 1px solid #b8c4c0; }
