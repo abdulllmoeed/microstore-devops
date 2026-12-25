@@ -5,7 +5,7 @@
 <div class="grid">
   {% for product in products %}
   <form class="card" method="post" action="{{ url_for('place_order') }}" data-product="{{ product.name }}">
-    <h2>{{ product.name }}</h2>
+    <h2>{{ product.name }}{% if 0 < product.stock <= 5 %} <span class="low">Almost gone</span>{% endif %}</h2>
     <p>{{ product.description }}</p>
     <p class="price">${{ "%.2f"|format(product.price) }} <small><span class="stock">{{ product.stock }}</span> in stock</small></p>
     <input type="hidden" name="product_id" value="{{ product.id }}">

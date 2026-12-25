@@ -6,6 +6,11 @@ cd "$(dirname "$0")/.."
 
 minikube status >/dev/null 2>&1 || minikube start --driver=docker --cpus=2 --memory=4500 --addons=metrics-server
 
+# Minikube refreshes CPU figures every 60 s. 15 s lets the autoscalers react sooner.
+kubectl -n kube-system get deployment metrics-server -o yaml \
+  | sed 's/--metric-resolution=60s/--metric-resolution=15s/' | kubectl apply -f - 2>/dev/null
+kubectl -n kube-system rollout status deployment/metrics-server --timeout=120s
+
 kubectl apply -f k8s/app/namespace.yaml
 if ! kubectl -n microstore get secret database >/dev/null 2>&1; then
   password=$(openssl rand -hex 20)

@@ -82,3 +82,9 @@ def test_customer_name_is_escaped(client, api):
 
 def test_health(client):
     assert client.get("/health").get_json()["service"] == "frontend"
+
+
+@pytest.mark.parametrize("stock, shown", [(0, False), (1, True), (5, True), (6, False)])
+def test_low_stock_label(client, api, stock, shown):
+    api[("GET", "/products")] = (200, [{**PRODUCT, "stock": stock}])
+    assert ("Almost gone" in client.get("/").get_data(as_text=True)) is shown
